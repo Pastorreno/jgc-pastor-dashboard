@@ -1,65 +1,106 @@
-import Image from "next/image";
+import { MOCK_PROFILES, MOCK_ALERTS } from "@/lib/mock";
+import { LEVEL_META, ALERT_META } from "@/lib/supabase";
+import type { Level } from "@/lib/supabase";
 
-export default function Home() {
+function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 14, padding: "20px 22px" }}>
+      <p style={{ color: "#555", fontSize: 11, margin: "0 0 8px", textTransform: "uppercase", letterSpacing: 1.5 }}>{label}</p>
+      <p style={{ color: color || "#fff", fontSize: 32, fontWeight: 800, margin: "0 0 4px" }}>{value}</p>
+      {sub && <p style={{ color: "#444", fontSize: 12, margin: 0 }}>{sub}</p>}
+    </div>
+  );
+}
+
+export default function OverviewPage() {
+  const profiles = MOCK_PROFILES;
+  const alerts = MOCK_ALERTS.filter(a => !a.resolved);
+  const total = profiles.length;
+  const byLevel = profiles.reduce((acc, p) => { acc[p.level] = (acc[p.level] || 0) + 1; return acc; }, {} as Record<Level, number>);
+  const avgScore = Math.round(profiles.reduce((a, p) => a + p.total_score, 0) / total);
+  const redAlerts = alerts.filter(a => a.severity === "red").length;
+  const pendingPassages = profiles.filter(p => !p.passage_commission && p.level_number >= 3).length;
+  const levelOrder: Level[] = ["multiplier", "leader", "servant", "disciple", "seeker"];
+
+  return (
+    <div>
+      <div style={{ marginBottom: 28 }}>
+        <h1 style={{ color: "#fff", fontSize: 24, fontWeight: 800, margin: "0 0 4px" }}>Church Overview</h1>
+        <p style={{ color: "#444", fontSize: 14, margin: 0 }}>Jesus Generation · 242Go Pipeline · {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+        <StatCard label="Total Members" value={total} sub="In the 242Go pipeline" />
+        <StatCard label="Avg Pipeline Score" value={avgScore + "%"} sub="Across all C/C/C areas" color="#cc0000" />
+        <StatCard label="Active Alerts" value={alerts.length} sub={redAlerts + " require urgent action"} color={redAlerts > 0 ? "#cc0000" : "#888"} />
+        <StatCard label="Pending Passages" value={pendingPassages} sub="Awaiting your approval" color="#ff6600" />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 24 }}>
+        <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 14, padding: 20 }}>
+          <p style={{ color: "#555", fontSize: 11, margin: "0 0 16px", textTransform: "uppercase", letterSpacing: 1.5 }}>Pipeline Distribution</p>
+          {levelOrder.map(level => {
+            const count = byLevel[level] || 0;
+            const pct = Math.round((count / total) * 100);
+            const meta = LEVEL_META[level];
+            return (
+              <div key={level} style={{ marginBottom: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
+                  <span style={{ color: "#ccc", fontSize: 13 }}>{meta.label}</span>
+                  <span style={{ color: meta.color, fontSize: 13, fontWeight: 700 }}>{count} ({pct}%)</span>
+                </div>
+                <div style={{ background: "#1e1e1e", borderRadius: 99, height: 5 }}>
+                  <div style={{ background: meta.color, borderRadius: 99, height: 5, width: pct + "%" }} />
+                </div>
+              </div>
+            );
+          })}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 14, padding: 20 }}>
+          <p style={{ color: "#555", fontSize: 11, margin: "0 0 16px", textTransform: "uppercase", letterSpacing: 1.5 }}>Active Alerts</p>
+          {alerts.length === 0 && <p style={{ color: "#444", fontSize: 13, textAlign: "center", padding: "20px 0" }}>No active alerts</p>}
+          {alerts.map(alert => {
+            const meta = ALERT_META[alert.severity];
+            const p = alert.profiles_242go;
+            return (
+              <div key={alert.id} style={{ background: meta.bg, border: "1px solid " + meta.color + "44", borderRadius: 10, padding: "12px 14px", marginBottom: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>{p?.first_name} {p?.last_name}</span>
+                  <span style={{ color: meta.color, fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>{alert.severity}</span>
+                </div>
+                <p style={{ color: "#777", fontSize: 12, margin: 0, lineHeight: 1.4 }}>{alert.indicators.slice(0, 85)}...</p>
+              </div>
+            );
+          })}
         </div>
-      </main>
+      </div>
+
+      <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 14, padding: 20 }}>
+        <p style={{ color: "#555", fontSize: 11, margin: "0 0 16px", textTransform: "uppercase", letterSpacing: 1.5 }}>Top Pipeline Members</p>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>{["Name", "Level", "Score", "Character · Competency · Consistency", "Personality", "F.A.T."].map(h => (
+              <th key={h} style={{ color: "#444", fontSize: 11, fontWeight: 600, textAlign: "left", padding: "6px 12px", textTransform: "uppercase", letterSpacing: 0.8 }}>{h}</th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {[...profiles].sort((a, b) => b.total_score - a.total_score).slice(0, 7).map(p => {
+              const meta = LEVEL_META[p.level];
+              return (
+                <tr key={p.id} style={{ borderTop: "1px solid #1a1a1a" }}>
+                  <td style={{ padding: "11px 12px", color: "#fff", fontSize: 13, fontWeight: 600 }}>{p.first_name} {p.last_name}</td>
+                  <td style={{ padding: "11px 12px" }}><span style={{ background: meta.bg, color: meta.color, fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 6 }}>{meta.label}</span></td>
+                  <td style={{ padding: "11px 12px", color: "#cc0000", fontSize: 15, fontWeight: 800 }}>{p.total_score}</td>
+                  <td style={{ padding: "11px 12px", color: "#666", fontSize: 12 }}>{p.character_score} · {p.competency_score} · {p.consistency_score}</td>
+                  <td style={{ padding: "11px 12px", color: "#555", fontSize: 12, textTransform: "capitalize" }}>{p.animal_personality}</td>
+                  <td style={{ padding: "11px 12px", color: p.fat_passed ? "#cc0000" : "#333", fontSize: 12, fontWeight: p.fat_passed ? 700 : 400 }}>{p.fat_passed ? "✓ Passed" : "Pending"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
