@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# JGC Pastor Dashboard
 
-## Getting Started
+## Purpose
+Administrative dashboard for Jesus Generation Community Ministry leadership.
 
-First, run the development server:
+Designed to give pastors and leaders a clear view of ministry health, people systems, follow-up pipelines, attendance signals, onboarding progress, and leadership development metrics.
 
+## Core Use Cases
+- Visitor follow-up tracking
+- Member onboarding visibility
+- Ministry activity summaries
+- Leadership pipeline metrics
+- Prayer / care follow-up queues
+- Reporting dashboards
+
+## Strategic Role
+This is the leadership control center for the broader Jesus Generation digital ecosystem.
+
+Pairs well with:
+- shepherds-bridge
+- jesus-generation-mini-app
+- 242go
+
+## Core Stack
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Supabase
+
+## Future Features
+- Role-based access
+- Notifications
+- Volunteer management
+- Dashboard charts
+- Weekly reports
+- Multi-campus support
+
+## Development
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
