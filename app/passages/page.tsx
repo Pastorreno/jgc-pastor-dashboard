@@ -1,5 +1,4 @@
-import { MOCK_PROFILES } from "@/lib/mock";
-import { LEVEL_META } from "@/lib/supabase";
+import { getProfiles, LEVEL_META } from "@/lib/supabase";
 
 const PASSAGE_INFO = [
   { key: "commission",     label: "The Commission",    number: 4, from: "Servant → Leader",      description: "C/C/C proven. Character, Competency, and Consistency demonstrated — not just claimed. Requires formal commissioning." },
@@ -7,8 +6,8 @@ const PASSAGE_INFO = [
   { key: "sending",        label: "The Sending",        number: 6, from: "Multiplier → Overseer", description: "Ready to carry the system itself. Can deploy 242Go to a new church context." },
 ];
 
-export default function PassagesPage() {
-  const profiles = MOCK_PROFILES;
+export default async function PassagesPage() {
+  const profiles = await getProfiles();
 
   return (
     <div>
@@ -56,11 +55,11 @@ export default function PassagesPage() {
                       <p style={{ color: "#555", fontSize: 12, margin: 0 }}>Score: {p.total_score} · C/C/C: {p.character_score}/{p.competency_score}/{p.consistency_score}</p>
                     </div>
                     <div style={{ display: "flex", gap: 8 }}>
-                      <button style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
-                        ✓ Approve Passage
+                      <button style={{ background: "#1e1e1e", color: "#555", border: "1px solid #2a2a2a", borderRadius: 8, padding: "8px 16px", fontSize: 12, cursor: "not-allowed" }} disabled>
+                        ✓ Approve — coming soon
                       </button>
-                      <button style={{ background: "#1e1e1e", color: "#888", border: "1px solid #2a2a2a", borderRadius: 8, padding: "8px 14px", fontSize: 12, cursor: "pointer" }}>
-                        Hold
+                      <button style={{ background: "#1e1e1e", color: "#555", border: "1px solid #2a2a2a", borderRadius: 8, padding: "8px 14px", fontSize: 12, cursor: "not-allowed" }} disabled>
+                        Hold — coming soon
                       </button>
                     </div>
                   </div>

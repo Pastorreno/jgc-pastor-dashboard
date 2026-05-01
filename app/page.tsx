@@ -1,5 +1,4 @@
-import { MOCK_PROFILES, MOCK_ALERTS } from "@/lib/mock";
-import { LEVEL_META, ALERT_META } from "@/lib/supabase";
+import { getProfiles, getAlerts, LEVEL_META, ALERT_META } from "@/lib/supabase";
 import type { Level } from "@/lib/supabase";
 
 function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
@@ -12,12 +11,14 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
   );
 }
 
-export default function OverviewPage() {
-  const profiles = MOCK_PROFILES;
-  const alerts = MOCK_ALERTS.filter(a => !a.resolved);
-  const total = profiles.length;
+export default async function OverviewPage() {
+  const profiles = await getProfiles();
+  const allAlerts = await getAlerts();
+  const alerts = allAlerts.filter(a => !a.resolved);
+  
+  const total = profiles.length || 1; // Avoid division by zero
   const byLevel = profiles.reduce((acc, p) => { acc[p.level] = (acc[p.level] || 0) + 1; return acc; }, {} as Record<Level, number>);
-  const avgScore = Math.round(profiles.reduce((a, p) => a + p.total_score, 0) / total);
+  const avgScore = total > 0 ? Math.round(profiles.reduce((a, p) => a + p.total_score, 0) / total) : 0;
   const redAlerts = alerts.filter(a => a.severity === "red").length;
   const pendingPassages = profiles.filter(p => !p.passage_commission && p.level_number >= 3).length;
   const levelOrder: Level[] = ["multiplier", "leader", "servant", "disciple", "seeker"];
@@ -30,7 +31,7 @@ export default function OverviewPage() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
-        <StatCard label="Total Members" value={total} sub="In the 242Go pipeline" />
+        <StatCard label="Total Members" value={profiles.length} sub="In the 242Go pipeline" />
         <StatCard label="Avg Pipeline Score" value={avgScore + "%"} sub="Across all C/C/C areas" color="#cc0000" />
         <StatCard label="Active Alerts" value={alerts.length} sub={redAlerts + " require urgent action"} color={redAlerts > 0 ? "#cc0000" : "#888"} />
         <StatCard label="Pending Passages" value={pendingPassages} sub="Awaiting your approval" color="#ff6600" />

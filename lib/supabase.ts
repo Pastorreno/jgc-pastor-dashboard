@@ -1,9 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
-export const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder';
+export const supabase = createClient(url, key);
 
 // ─── Types matching the 242Go Supabase schema ─────────────────────────────────
 
@@ -70,16 +69,83 @@ export interface RegressionAlert {
   profiles_242go?: Pick<Profile, 'first_name' | 'last_name' | 'username' | 'level' | 'level_number'>;
 }
 
-export interface CoachingLog {
-  id: string;
-  profile_id: string;
-  telegram_user_id: string;
-  week_number: number;
-  day_type: string;
-  message_sent: string;
-  response_received: string | null;
-  response_quality: number | null;
-  created_at: string;
+// ─── Data Fetching ─────────────────────────────────────────────────────────────
+
+export async function getProfiles(): Promise<Profile[]> {
+  const { data, error } = await supabase
+    .from('profiles_242go')
+    .select('*')
+    .order('overall_score', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching profiles:', error);
+    return [];
+  }
+
+  return (data || []).map(p => ({
+    id: p.id,
+    telegram_user_id: String(p.telegram_user_id),
+    username: p.username,
+    first_name: p.first_name || 'Member',
+    last_name: '', // Split or handle if needed
+    character_score: p.character_score,
+    competency_score: p.competency_score,
+    consistency_score: p.consistency_score,
+    total_score: p.overall_score,
+    pillar_word: p.pillar_word || 0,
+    pillar_fellowship: p.pillar_fellowship || 0,
+    pillar_worship: p.pillar_worship_prayer || 0,
+    pillar_fat: p.pillar_fat || 0,
+    pillar_stewardship: p.pillar_stewardship || 0,
+    level: p.level as Level,
+    level_number: p.level_number,
+    bot_mode: p.bot_mode as BotMode,
+    animal_personality: (p.dominant_animal || 'retriever') as Animal,
+    fat_passed: !p.fat_gate_triggered,
+    passage_welcome: p.assessed_at, // Mapping assessed_at to welcome for now
+    passage_commitment: null,
+    passage_deployment: null,
+    passage_commission: null,
+    passage_multiplication: null,
+    passage_sending: null,
+    strengths: p.strengths || '',
+    growth_areas: p.growth_areas || '',
+    calling_direction: p.calling_direction || '',
+    ministry_placement: p.ministry_placement || '',
+    created_at: p.created_at,
+    updated_at: p.updated_at,
+  }));
+}
+
+export async function getAlerts(): Promise<RegressionAlert[]> {
+  const { data, error } = await supabase
+    .from('regression_alerts')
+    .select('*, profiles_242go(first_name, last_name, username, level, level_number)')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching alerts:', error);
+    return [];
+  }
+
+  return (data || []).map(a => ({
+    id: a.id,
+    telegram_user_id: String(a.telegram_user_id),
+    profile_id: '', // Joined data handles display
+    severity: a.alert_level as AlertSeverity,
+    dimensions_flagged: [a.dimension],
+    indicators: a.trigger_reason || 'Unknown regression detected',
+    resolved: a.resolved,
+    resolved_at: a.resolved_at,
+    created_at: a.created_at,
+    profiles_242go: a.profiles_242go ? {
+      first_name: a.profiles_242go.first_name || 'Member',
+      last_name: a.profiles_242go.last_name || '',
+      username: a.profiles_242go.username,
+      level: a.profiles_242go.level as Level,
+      level_number: a.profiles_242go.level_number,
+    } : undefined
+  }));
 }
 
 // ─── Level metadata ────────────────────────────────────────────────────────────

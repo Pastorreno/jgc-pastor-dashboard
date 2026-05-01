@@ -1,9 +1,9 @@
-import { MOCK_ALERTS } from "@/lib/mock";
-import { ALERT_META, LEVEL_META } from "@/lib/supabase";
+import { getAlerts, ALERT_META, LEVEL_META } from "@/lib/supabase";
 
-export default function AlertsPage() {
-  const alerts = MOCK_ALERTS.filter(a => !a.resolved);
-  const resolved = MOCK_ALERTS.filter(a => a.resolved);
+export default async function AlertsPage() {
+  const allAlerts = await getAlerts();
+  const alerts = allAlerts.filter(a => !a.resolved);
+  const resolved = allAlerts.filter(a => a.resolved);
 
   return (
     <div>
@@ -64,11 +64,11 @@ export default function AlertsPage() {
             </div>
 
             <div style={{ display: "flex", gap: 10 }}>
-              <button style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 10, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
-                Mark Addressed
+              <button style={{ background: "#1e1e1e", color: "#555", border: "1px solid #2a2a2a", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "not-allowed" }} disabled>
+                Mark Addressed — coming soon
               </button>
-              <button style={{ background: "#1e1e1e", color: "#888", border: "1px solid #2a2a2a", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer" }}>
-                Assign Mentor
+              <button style={{ background: "#1e1e1e", color: "#555", border: "1px solid #2a2a2a", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "not-allowed" }} disabled>
+                Assign Mentor — coming soon
               </button>
             </div>
           </div>

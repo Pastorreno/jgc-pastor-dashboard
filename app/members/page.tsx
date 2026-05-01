@@ -1,8 +1,7 @@
-import { MOCK_PROFILES } from "@/lib/mock";
-import { LEVEL_META } from "@/lib/supabase";
+import { getProfiles, LEVEL_META } from "@/lib/supabase";
 
-export default function MembersPage() {
-  const profiles = [...MOCK_PROFILES].sort((a, b) => b.total_score - a.total_score);
+export default async function MembersPage() {
+  const profiles = await getProfiles();
 
   return (
     <div>
@@ -46,7 +45,7 @@ export default function MembersPage() {
               {/* C/C/C bars */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 16 }}>
                 {[
-                  { label: "Character",    score: p.character_score,    max: 40 },
+                  { label: "Character",    score: p.character_score,    max: 32 },
                   { label: "Competency",   score: p.competency_score,   max: 28 },
                   { label: "Consistency",  score: p.consistency_score,  max: 40 },
                 ].map(({ label, score, max }) => {

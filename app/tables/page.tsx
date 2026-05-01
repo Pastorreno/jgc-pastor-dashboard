@@ -1,8 +1,7 @@
-import { MOCK_PROFILES } from "@/lib/mock";
-import { LEVEL_META } from "@/lib/supabase";
+import { getProfiles, LEVEL_META } from "@/lib/supabase";
 
-export default function TablesPage() {
-  const profiles = MOCK_PROFILES;
+export default async function TablesPage() {
+  const profiles = await getProfiles();
 
   // Auto-group: leaders anchor tables, disciples/seekers fill seats
   const leaders = profiles.filter(p => p.level_number >= 4);
