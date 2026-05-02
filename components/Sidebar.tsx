@@ -3,11 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV = [
-  { href: "/",         icon: "⊞",  label: "Overview"  },
-  { href: "/members",  icon: "👥",  label: "Members"   },
-  { href: "/alerts",   icon: "🚨",  label: "Alerts"    },
-  { href: "/passages", icon: "✝️",  label: "Passages"  },
-  { href: "/tables",   icon: "🤝",  label: "Tables"    },
+  { href: "/",           icon: "⊞",  label: "Overview"   },
+  { href: "/members",    icon: "👥",  label: "Members"    },
+  { href: "/alerts",     icon: "🚨",  label: "Alerts"     },
+  { href: "/passages",   icon: "✝️",  label: "Passages"   },
+  { href: "/tables",     icon: "🤝",  label: "Tables"     },
+  { href: "/mainstage",  icon: "🎹",  label: "Mainstage"  },
 ];
 
 export default function Sidebar() {
